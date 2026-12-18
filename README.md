@@ -1,6 +1,6 @@
 # Group 37 — Project 4: RTL design and verification of MESI cache coherence with next-line prefetching
 
-Team: Aryan Rishi, Divyank, Priyankshu.
+Team: Aryan Rishi, Divyank, Priyanksu.
 
 The project is a dual-core cache subsystem in Verilog with these parts:
 - two private L1 caches;
