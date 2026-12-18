@@ -1,0 +1,12 @@
+
+============ RANDOM STRESS (PF=1, SEED=1) ============
+  operations           : 1500 per core, 3000 total (1538 writes, 1462 reads)
+  bad read values      : 0
+  final-state mismatch : 0 / 16 lines
+  invariant violations : 0
+  bus: BusRd=2146 BusRdX=876 BusUpgr=310 write-backs=485 interventions=830
+  lost-upgrade retries : 0
+  prefetch: issued=1327 useful=304 killed-by-snoop=147
+  RESULT: PASS
+==========================================================
+- tb/mc_stress.v:186: Verilog $finish

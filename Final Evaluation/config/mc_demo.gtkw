@@ -1,0 +1,108 @@
+[*] GTKWave save file for the Project 4 demo.
+[*] Open with:   gtkwave out/mc.vcd config/mc_demo.gtkw     (from the project folder)
+[*] Groups: test marker, CPU requests, MESI state of the watched line, FSM states, bus/snoop, L2/memory.
+[timestart] 0
+[size] 1600 950
+[pos] -1 -1
+*-17.000000 50000 -1
+[sst_width] 220
+[signals_width] 260
+[sst_expanded] 1
+[sst_vpaned_height] 260
+@200
+-Test being run
+@24
+mc_tb.test_no
+@22
+mc_tb.probe_addr[31:0]
+@24
+mc_tb.pass_cnt
+mc_tb.fail_cnt
+@200
+-Core 0 requests
+@28
+mc_tb.clk
+mc_tb.cpu0_req_valid
+mc_tb.cpu0_req_we
+@22
+mc_tb.cpu0_req_addr[31:0]
+mc_tb.cpu0_req_wdata[31:0]
+@28
+mc_tb.cpu0_resp_valid
+mc_tb.cpu0_resp_hit
+@22
+mc_tb.cpu0_resp_rdata[31:0]
+@200
+-Core 1 requests
+@28
+mc_tb.cpu1_req_valid
+mc_tb.cpu1_req_we
+@22
+mc_tb.cpu1_req_addr[31:0]
+mc_tb.cpu1_req_wdata[31:0]
+@28
+mc_tb.cpu1_resp_valid
+mc_tb.cpu1_resp_hit
+@22
+mc_tb.cpu1_resp_rdata[31:0]
+@200
+-MESI state of the watched line (I/S/E/M)
+@820
+mc_tb.mesi_core0[8:1]
+mc_tb.mesi_core1[8:1]
+@200
+-Controller FSM states
+@820
+mc_tb.l1_0_state_name[88:1]
+mc_tb.l1_1_state_name[88:1]
+mc_tb.bus_state_name[88:1]
+@200
+-Bus and snooping (cmd 1=BusRd 2=BusRdX 3=BusUpgr)
+@28
+mc_tb.dut.m0_req_valid
+mc_tb.dut.m1_req_valid
+mc_tb.dut.snoop_bus_valid
+@24
+mc_tb.dut.snoop_bus_cmd[1:0]
+@22
+mc_tb.dut.snoop_bus_addr[31:0]
+@28
+mc_tb.dut.s0_hit
+mc_tb.dut.s1_hit
+mc_tb.dut.s0_prov_valid
+mc_tb.dut.s1_prov_valid
+mc_tb.dut.m0_resp_shared
+mc_tb.dut.m1_resp_shared
+@200
+-L2 and main memory
+@28
+mc_tb.dut.l2_req_valid
+mc_tb.dut.l2_req_we
+mc_tb.dut.l2_resp_valid
+mc_tb.dut.mem_req_valid
+mc_tb.dut.mem_req_we
+mc_tb.dut.mem_resp_valid
+@200
+-Prefetch DUT (T12 T18 T19 T22): L1 state 11-14 = prefetch
+@28
+mc_tb.cp0_v
+@22
+mc_tb.cp0_a[31:0]
+@28
+mc_tb.cp0_rv
+mc_tb.cp0_h
+@22
+mc_tb.cp0_rd[31:0]
+@24
+mc_tb.dutp.u_l1_0.state[3:0]
+@28
+mc_tb.dutp.m0_req_valid
+mc_tb.dutp.snoop_bus_valid
+@24
+mc_tb.dutp.snoop_bus_cmd[1:0]
+@22
+mc_tb.dutp.m0_req_addr[31:0]
+@28
+mc_tb.dutp.s1_prov_valid
+[pattern_trace] 1
+[pattern_trace] 0

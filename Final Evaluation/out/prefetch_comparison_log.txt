@@ -1,0 +1,163 @@
+
+================= PREFETCH COMPARISON =================
+2 cores running concurrently, 32 accesses per core per workload.
+Caches are reset (cold) before every workload.
+
+-------------------------------------------------------
+W0  seq-1core     (compute gap 130 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |   62 / 2    
+Hit rate (%)                |        0.0   |       96.9
+Avg demand latency (cyc)    |     120.00   |       7.62
+Total cycles                |      16064   |       8872
+Main-memory accesses        |         64   |         66
+L2 requests                 |         64   |         66
+Bus transactions            |         64   |         66
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |         62
+  of which late (hit waited)|          -   |          0
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W1  seq-read/130  (compute gap 130 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |   62 / 2    
+Hit rate (%)                |        0.0   |       96.9
+Avg demand latency (cyc)    |     121.80   |     101.56
+Total cycles                |       8147   |       7499
+Main-memory accesses        |         64   |         66
+L2 requests                 |         64   |         66
+Bus transactions            |         64   |         66
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |         62
+  of which late (hit waited)|          -   |         62
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W2  seq-read/40   (compute gap 40 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |   62 / 2    
+Hit rate (%)                |        0.0   |       96.9
+Avg demand latency (cyc)    |     188.64   |     188.75
+Total cycles                |       7406   |       7409
+Main-memory accesses        |         64   |         66
+L2 requests                 |         64   |         66
+Bus transactions            |         64   |         66
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |         62
+  of which late (hit waited)|          -   |         62
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W3  seq-read/0    (compute gap 0 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |   62 / 2    
+Hit rate (%)                |        0.0   |       96.9
+Avg demand latency (cyc)    |     227.39   |     227.50
+Total cycles                |       7366   |       7369
+Main-memory accesses        |         64   |         66
+L2 requests                 |         64   |         66
+Bus transactions            |         64   |         66
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |         62
+  of which late (hit waited)|          -   |         62
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W4  stride2/130   (compute gap 130 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |    0 / 64   
+Hit rate (%)                |        0.0   |        0.0
+Avg demand latency (cyc)    |     121.80   |     324.27
+Total cycles                |       8147   |      14626
+Main-memory accesses        |         64   |        128
+L2 requests                 |         64   |        128
+Bus transactions            |         64   |        128
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |          0
+  of which late (hit waited)|          -   |          0
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W5  random/130    (compute gap 130 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |    0 / 64   
+Hit rate (%)                |        0.0   |        0.0
+Avg demand latency (cyc)    |     121.80   |     324.27
+Total cycles                |       8147   |      14626
+Main-memory accesses        |         64   |        128
+L2 requests                 |         64   |        128
+Bus transactions            |         64   |        128
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |          0
+  of which late (hit waited)|          -   |          0
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W6  seq-write     (compute gap 130 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |   62 / 2    
+Hit rate (%)                |        0.0   |       96.9
+Avg demand latency (cyc)    |     121.80   |     101.56
+Total cycles                |       8147   |       7499
+Main-memory accesses        |         64   |         66
+L2 requests                 |         64   |         66
+Bus transactions            |         64   |         66
+Cache-to-cache interventions|          0   |          0
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |         62
+  of which late (hit waited)|          -   |         62
+  killed by peer snoop      |          -   |          0
+
+-------------------------------------------------------
+W7  prod-cons     (compute gap 130 cycles)
+-------------------------------------------------------
+Metric                      |  No-Prefetch |   Prefetch
+Demand accesses             |         64   |         64
+Hits / Misses               |    0 / 64    |   62 / 2    
+Hit rate (%)                |        0.0   |       96.9
+Avg demand latency (cyc)    |      73.00   |       6.16
+Total cycles                |      13056   |       8778
+Main-memory accesses        |         32   |         33
+L2 requests                 |         64   |         66
+Bus transactions            |         64   |         66
+Cache-to-cache interventions|         32   |         32
+Prefetches issued           |          -   |         64
+  useful (later hit)        |          -   |         62
+  of which late (hit waited)|          -   |          0
+  killed by peer snoop      |          -   |          0
+
+======================================= SUMMARY =======================================
+Workload        | HitRate np/pf  | AvgLat np/pf     | Cycles np/pf   Speedup | MemAcc np/pf | Acc%  Cov%  Late
+W0 seq-1core    |   0.0 /  96.9  | 120.00 /   7.62  |  16064 / 8872    1.81x  |   64 / 66    |  96.9  96.9    0
+W1 seq-read/130 |   0.0 /  96.9  | 121.80 / 101.56  |   8147 / 7499    1.09x  |   64 / 66    |  96.9  96.9   62
+W2 seq-read/40  |   0.0 /  96.9  | 188.64 / 188.75  |   7406 / 7409    1.00x  |   64 / 66    |  96.9  96.9   62
+W3 seq-read/0   |   0.0 /  96.9  | 227.39 / 227.50  |   7366 / 7369    1.00x  |   64 / 66    |  96.9  96.9   62
+W4 stride2/130  |   0.0 /   0.0  | 121.80 / 324.27  |   8147 / 14626   0.56x  |   64 / 128   |   0.0   0.0    0
+W5 random/130   |   0.0 /   0.0  | 121.80 / 324.27  |   8147 / 14626   0.56x  |   64 / 128   |   0.0   0.0    0
+W6 seq-write    |   0.0 /  96.9  | 121.80 / 101.56  |   8147 / 7499    1.09x  |   64 / 66    |  96.9  96.9   62
+W7 prod-cons    |   0.0 /  96.9  |  73.00 /   6.16  |  13056 / 8778    1.49x  |   32 / 33    |  96.9  96.9    0
+Acc = useful/issued prefetches. Cov = fraction of no-prefetch misses removed. Late = useful prefetches the demand access had to wait for.
+Coherence invariant violations: no-prefetch=0 prefetch=0
+=======================================================================================
+tb/mc_bench.v:221: $finish called at 918840000 (1ps)

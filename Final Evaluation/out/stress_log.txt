@@ -1,0 +1,61 @@
+
+============ RANDOM STRESS (PF=0, SEED=1) ============
+  operations           : 1500 per core, 3000 total (1478 writes, 1522 reads)
+  bad read values      : 0
+  final-state mismatch : 0 / 16 lines
+  invariant violations : 0
+  bus: BusRd=897 BusRdX=880 BusUpgr=219 write-backs=544 interventions=658
+  lost-upgrade retries : 0
+  RESULT: PASS
+==========================================================
+tb/mc_stress.v:186: $finish called at 471810000 (1ps)
+
+============ RANDOM STRESS (PF=0, SEED=7) ============
+  operations           : 1500 per core, 3000 total (1459 writes, 1541 reads)
+  bad read values      : 0
+  final-state mismatch : 0 / 16 lines
+  invariant violations : 0
+  bus: BusRd=932 BusRdX=820 BusUpgr=224 write-backs=525 interventions=657
+  lost-upgrade retries : 0
+  RESULT: PASS
+==========================================================
+tb/mc_stress.v:186: $finish called at 470080000 (1ps)
+
+============ RANDOM STRESS (PF=0, SEED=42) ============
+  operations           : 1500 per core, 3000 total (1547 writes, 1453 reads)
+  bad read values      : 0
+  final-state mismatch : 0 / 16 lines
+  invariant violations : 0
+  bus: BusRd=857 BusRdX=874 BusUpgr=221 write-backs=529 interventions=700
+  lost-upgrade retries : 0
+  RESULT: PASS
+==========================================================
+tb/mc_stress.v:186: $finish called at 455160000 (1ps)
+
+============ RANDOM STRESS (PF=1, SEED=1) ============
+  operations           : 1500 per core, 3000 total (1478 writes, 1522 reads)
+  bad read values      : 0
+  final-state mismatch : 0 / 16 lines
+  invariant violations : 0
+  bus: BusRd=2176 BusRdX=823 BusUpgr=285 write-backs=483 interventions=784
+  lost-upgrade retries : 0
+  prefetch: issued=1338 useful=301 killed-by-snoop=134
+  RESULT: PASS
+==========================================================
+tb/mc_stress.v:186: $finish called at 723550000 (1ps)
+** VVP Stop(0) **
+** Flushing output streams.
+** Current simulation time is 147340000 ticks.
+[?2004h> ^C[?2004l[?2004h[C[C^C[?2004l[?2004h[C[Cc
+[?2004lUnknown command: c
+Try the help command to get a summary
+of available commands.
+[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h>  [?2004l
+** Continue **
+** VVP Stop(0) **
+** Flushing output streams.
+** Current simulation time is 147340000 ticks.
+> [?2004l
+** Continue **

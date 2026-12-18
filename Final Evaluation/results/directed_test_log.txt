@@ -1,0 +1,700 @@
+VCD info: dumpfile mc.vcd opened for output.
+
+==== T1: read miss installs Exclusive ====   (starts at 50 ns)
+[85000] L1_0 MISS ->  BUS_RD  addr=00000100
+[1245000] L1_0 FILL      set=64 way=0 state=E data=dead0040
+[1255000] >> CORE0 READ  a=00000100 hit=0 data=dead0040  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0040
+   PASS T1 core0 E : core0 00000100 =  E
+
+==== T2: shared read across caches ====   (starts at 1260 ns)
+[1295000] L1_0 MISS ->  BUS_RD  addr=00000104
+[2455000] L1_0 FILL      set=65 way=0 state=E data=dead0041
+[2465000] >> CORE0 READ  a=00000104 hit=0 data=dead0041  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0041
+[2505000] L1_1 MISS ->  BUS_RD  addr=00000104
+[2535000] L1_0 SNOOP BusRd  : E->S set=65
+[2725000] L1_1 FILL      set=65 way=0 state=S data=dead0041
+[2735000] >> CORE1 READ  a=00000104 hit=0 data=dead0041  latency=25 cycles
+   PASS       core1 read data == golden : data=dead0041
+   PASS T2 core0 S : core0 00000104 =  S
+   PASS T2 core1 S : core1 00000104 =  S
+
+==== T3: silent write on Exclusive (no bus) ====   (starts at 2740 ns)
+[2775000] L1_0 MISS ->  BUS_RD  addr=00000108
+[3935000] L1_0 FILL      set=66 way=0 state=E data=dead0042
+[3945000] >> CORE0 READ  a=00000108 hit=0 data=dead0042  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0042
+[3975000] L1_0 WRITE HIT  set=66 way=0 E->M data=33333333
+[3995000] >> CORE0 WRITE a=00000108 hit=1 data=33333333  latency=3 cycles
+   PASS T3 core0 M : core0 00000108 =  M
+   PASS T3 write was an L1 hit (no bus transaction)
+
+==== T4: write on Shared via BusUpgr ====   (starts at 4000 ns)
+[4035000] L1_0 MISS ->  BUS_RD  addr=0000010c
+[5195000] L1_0 FILL      set=67 way=0 state=E data=dead0043
+[5205000] >> CORE0 READ  a=0000010c hit=0 data=dead0043  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0043
+[5245000] L1_1 MISS ->  BUS_RD  addr=0000010c
+[5275000] L1_0 SNOOP BusRd  : E->S set=67
+[5465000] L1_1 FILL      set=67 way=0 state=S data=dead0043
+[5475000] >> CORE1 READ  a=0000010c hit=0 data=dead0043  latency=25 cycles
+   PASS       core1 read data == golden : data=dead0043
+[5515000] L1_0 UPGRADE -> BUS_UPGR addr=0000010c
+[5545000] L1_1 SNOOP BusUpgr: S->I set=67
+[5585000] >> CORE0 WRITE a=0000010c hit=1 data=44444444  latency=9 cycles
+   PASS T4 core0 M : core0 0000010c =  M
+   PASS T4 core1 I : core1 0000010c =  I
+
+==== T5: write miss installs Modified ====   (starts at 5590 ns)
+[5625000] L1_0 MISS -> BUS_RDX  addr=00000110
+[6785000] L1_0 FILL      set=68 way=0 state=M data=55555555
+[6795000] >> CORE0 WRITE a=00000110 hit=0 data=55555555  latency=119 cycles
+   PASS T5 core0 M : core0 00000110 =  M
+
+==== T6: intervention from Modified ====   (starts at 6800 ns)
+[6835000] L1_0 MISS -> BUS_RDX  addr=00000114
+[7995000] L1_0 FILL      set=69 way=0 state=M data=66666666
+[8005000] >> CORE0 WRITE a=00000114 hit=0 data=66666666  latency=119 cycles
+[8045000] L1_1 MISS ->  BUS_RD  addr=00000114
+[8075000] L1_0 SNOOP BusRd  : M->S flush set=69
+[8265000] L1_1 FILL      set=69 way=0 state=S data=66666666
+[8275000] >> CORE1 READ  a=00000114 hit=0 data=66666666  latency=25 cycles
+   PASS       core1 read data == golden : data=66666666
+   PASS T6 core0 S : core0 00000114 =  S
+   PASS T6 core1 S : core1 00000114 =  S
+   PASS T6 core1 got core0's data : data=66666666
+   PASS T6 flushed data also written to L2 (L2 not stale)
+
+==== T7: invalidation on peer write ====   (starts at 8280 ns)
+[8315000] L1_0 MISS ->  BUS_RD  addr=00000118
+[9475000] L1_0 FILL      set=70 way=0 state=E data=dead0046
+[9485000] >> CORE0 READ  a=00000118 hit=0 data=dead0046  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0046
+[9525000] L1_1 MISS -> BUS_RDX  addr=00000118
+[9555000] L1_0 SNOOP  BusRdX: E->I set=70
+[9745000] L1_1 FILL      set=70 way=0 state=M data=77777777
+[9755000] >> CORE1 WRITE a=00000118 hit=0 data=77777777  latency=25 cycles
+   PASS T7 core0 I : core0 00000118 =  I
+   PASS T7 core1 M : core1 00000118 =  M
+
+==== T8: dirty write-back on eviction ====   (starts at 9760 ns)
+[9795000] L1_0 MISS -> BUS_RDX  addr=00000000
+[10955000] L1_0 FILL      set=0 way=0 state=M data=bbbb0000
+[10965000] >> CORE0 WRITE a=00000000 hit=0 data=bbbb0000  latency=119 cycles
+[11005000] L1_0 MISS -> BUS_RDX  addr=00000200
+[12165000] L1_0 FILL      set=0 way=1 state=M data=cccc0000
+[12175000] >> CORE0 WRITE a=00000200 hit=0 data=cccc0000  latency=119 cycles
+[12215000] L1_0 WRITE-BACK set=0 way=0 data=bbbb0000
+[12405000] L1_0 MISS -> BUS_RDX  addr=00000400
+[13565000] L1_0 FILL      set=0 way=0 state=M data=dddd0000
+[13575000] >> CORE0 WRITE a=00000400 hit=0 data=dddd0000  latency=138 cycles
+   PASS T8 core0 E2 M : core0 00000400 =  M
+   PASS T8 core0 E0 evicted : core0 00000000 =  I
+   PASS T8 exactly one write-back issued
+[13615000] L1_1 MISS ->  BUS_RD  addr=00000000
+[13835000] L1_1 FILL      set=0 way=0 state=E data=bbbb0000
+[13845000] >> CORE1 READ  a=00000000 hit=0 data=bbbb0000  latency=25 cycles
+   PASS       core1 read data == golden : data=bbbb0000
+   PASS T8 written-back data visible to the other core : data=bbbb0000
+   PASS T8 core1 E0 E (no other holder) : core1 00000000 =  E
+
+==== T9: read-after-write hit path ====   (starts at 13850 ns)
+[13875000] L1_1 READ  HIT  set=69 way=0 data=66666666
+[13895000] >> CORE1 READ  a=00000114 hit=1 data=66666666  latency=3 cycles
+   PASS       core1 read data == golden : data=66666666
+   PASS T9 read was an L1 hit
+   PASS T9 core1 S hit data : data=66666666
+
+==== T10: ownership ping-pong (stress) ====   (starts at 13900 ns)
+[13935000] L1_0 MISS -> BUS_RDX  addr=0000011c
+[15095000] L1_0 FILL      set=71 way=0 state=M data=a0a00001
+[15105000] >> CORE0 WRITE a=0000011c hit=0 data=a0a00001  latency=119 cycles
+[15145000] L1_1 MISS -> BUS_RDX  addr=0000011c
+[15175000] L1_0 SNOOP  BusRdX: M->I set=71
+[15215000] L1_1 FILL      set=71 way=0 state=M data=a1a10002
+[15225000] >> CORE1 WRITE a=0000011c hit=0 data=a1a10002  latency=10 cycles
+[15265000] L1_0 MISS -> BUS_RDX  addr=0000011c
+[15295000] L1_1 SNOOP  BusRdX: M->I set=71
+[15335000] L1_0 FILL      set=71 way=0 state=M data=a0a00003
+[15345000] >> CORE0 WRITE a=0000011c hit=0 data=a0a00003  latency=10 cycles
+[15385000] L1_1 MISS -> BUS_RDX  addr=0000011c
+[15415000] L1_0 SNOOP  BusRdX: M->I set=71
+[15455000] L1_1 FILL      set=71 way=0 state=M data=a1a10004
+[15465000] >> CORE1 WRITE a=0000011c hit=0 data=a1a10004  latency=10 cycles
+   PASS T10 core1 M : core1 0000011c =  M
+   PASS T10 core0 I : core0 0000011c =  I
+[15505000] L1_0 MISS ->  BUS_RD  addr=0000011c
+[15535000] L1_1 SNOOP BusRd  : M->S flush set=71
+[15725000] L1_0 FILL      set=71 way=0 state=S data=a1a10004
+[15735000] >> CORE0 READ  a=0000011c hit=0 data=a1a10004  latency=25 cycles
+   PASS       core0 read data == golden : data=a1a10004
+   PASS T10 core0 sees last writer's value : data=a1a10004
+
+==== T11: Modified line flushed on peer write (BusRdX + M) ====   (starts at 15740 ns)
+[15775000] L1_0 MISS -> BUS_RDX  addr=00000120
+[16935000] L1_0 FILL      set=72 way=0 state=M data=beef0001
+[16945000] >> CORE0 WRITE a=00000120 hit=0 data=beef0001  latency=119 cycles
+[16985000] L1_1 MISS -> BUS_RDX  addr=00000120
+[17015000] L1_0 SNOOP  BusRdX: M->I set=72
+[17055000] L1_1 FILL      set=72 way=0 state=M data=beef0002
+[17065000] >> CORE1 WRITE a=00000120 hit=0 data=beef0002  latency=10 cycles
+   PASS T11 core0 I : core0 00000120 =  I
+   PASS T11 core1 M : core1 00000120 =  M
+
+==== T12: next-line prefetch is installed and used ====   (starts at 17070 ns)
+[17105000] L1_0 MISS ->  BUS_RD  addr=00002000
+[18265000] L1_0 FILL      set=0 way=0 state=E data=dead0800
+[18275000] >> PFDUT CORE0 READ  a=00002000 hit=0 data=dead0800  latency=119 cycles
+[18295000] L1_0 PREFETCH -> BUS_RD addr=00002004
+[19455000] L1_0 PF-FILL   set=1 way=0 state=E data=dead0801
+[19805000] L1_0 READ  HIT  set=1 way=0 data=dead0801
+[19825000] >> PFDUT CORE0 READ  a=00002004 hit=1 data=dead0801  latency=3 cycles
+   PASS T12 prefetched line hit
+   PASS T12 prefetched line holds correct data : data=dead0801
+   PASS T12 prefetch issued
+   PASS T12 prefetch counted useful
+
+==== T13: clean eviction (no write-back) and S->S on re-read ====   (starts at 19830 ns)
+[19845000] L1_0 PREFETCH -> BUS_RD addr=00002008
+[19865000] L1_1 MISS ->  BUS_RD  addr=00000304
+[21005000] L1_0 PF-FILL   set=2 way=0 state=E data=dead0802
+[21025000] L1_1 FILL      set=65 way=1 state=E data=dead00c1
+[21035000] >> CORE1 READ  a=00000304 hit=0 data=dead00c1  latency=119 cycles
+   PASS       core1 read data == golden : data=dead00c1
+[21075000] L1_1 MISS ->  BUS_RD  addr=00000504
+[22235000] L1_1 FILL      set=65 way=0 state=E data=dead0141
+[22245000] >> CORE1 READ  a=00000504 hit=0 data=dead0141  latency=119 cycles
+   PASS       core1 read data == golden : data=dead0141
+   PASS T13 clean S victim dropped without write-back
+   PASS T13 core1 A2 evicted : core1 00000104 =  I
+   PASS T13 core0 still S (silent eviction is legal) : core0 00000104 =  S
+[22285000] L1_1 MISS ->  BUS_RD  addr=00000104
+[22315000] L1_0 SNOOP BusRd  : S->S set=65
+[22505000] L1_1 FILL      set=65 way=1 state=S data=dead0041
+[22515000] >> CORE1 READ  a=00000104 hit=0 data=dead0041  latency=25 cycles
+   PASS       core1 read data == golden : data=dead0041
+   PASS T13 core0 S->S on peer BusRd : core0 00000104 =  S
+   PASS T13 core1 refilled S (peer holds a copy) : core1 00000104 =  S
+
+==== T14: simultaneous BusUpgr race on a Shared line ====   (starts at 22520 ns)
+[22555000] L1_0 MISS ->  BUS_RD  addr=00000124
+[23715000] L1_0 FILL      set=73 way=0 state=E data=dead0049
+[23725000] >> CORE0 READ  a=00000124 hit=0 data=dead0049  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0049
+[23765000] L1_1 MISS ->  BUS_RD  addr=00000124
+[23795000] L1_0 SNOOP BusRd  : E->S set=73
+[23985000] L1_1 FILL      set=73 way=0 state=S data=dead0049
+[23995000] >> CORE1 READ  a=00000124 hit=0 data=dead0049  latency=25 cycles
+   PASS       core1 read data == golden : data=dead0049
+[24035000] L1_1 UPGRADE -> BUS_UPGR addr=00000124
+[24035000] L1_0 UPGRADE -> BUS_UPGR addr=00000124
+[24065000] L1_1 SNOOP BusUpgr: S->I set=73
+[24105000] >> CORE0 WRITE a=00000124 hit=1 data=c0c00014  latency=9 cycles
+[24125000] L1_0 SNOOP BusUpgr: M->I set=73
+[24305000] L1_1 UPGRADE LOST (line invalidated by peer) -> retry as BusRdX addr=00000124
+[24325000] L1_1 MISS -> BUS_RDX  addr=00000124
+[24545000] L1_1 FILL      set=73 way=0 state=M data=c1c10014
+[24555000] >> CORE1 WRITE a=00000124 hit=0 data=c1c10014  latency=54 cycles
+   PASS T14 exactly one owner (M) and one I
+   PASS T14 loser detected its lost upgrade and retried as BusRdX
+[24595000] L1_0 MISS ->  BUS_RD  addr=00000124
+[24625000] L1_1 SNOOP BusRd  : M->S flush set=73
+[24815000] L1_0 FILL      set=73 way=0 state=S data=c1c10014
+[24825000] >> CORE0 READ  a=00000124 hit=0 data=c1c10014  latency=25 cycles
+   PASS       core0 read data == golden : data=c1c10014
+[24855000] L1_1 READ  HIT  set=73 way=0 data=c1c10014
+[24875000] >> CORE1 READ  a=00000124 hit=1 data=c1c10014  latency=3 cycles
+   PASS       core1 read data == golden : data=c1c10014
+   PASS T14 both cores agree on the final value : data=c1c10014
+
+==== T15: simultaneous write miss (two BusRdX) on the same line ====   (starts at 24880 ns)
+[24915000] L1_1 MISS -> BUS_RDX  addr=00000128
+[24915000] L1_0 MISS -> BUS_RDX  addr=00000128
+[26075000] L1_1 FILL      set=74 way=0 state=M data=d1d10015
+[26085000] >> CORE1 WRITE a=00000128 hit=0 data=d1d10015  latency=119 cycles
+[26095000] L1_1 SNOOP  BusRdX: M->I set=74
+[26135000] L1_0 FILL      set=74 way=0 state=M data=d0d00015
+[26145000] >> CORE0 WRITE a=00000128 hit=0 data=d0d00015  latency=125 cycles
+   PASS T15 exactly one owner (M) and one I
+[26175000] L1_0 READ  HIT  set=74 way=0 data=d0d00015
+[26195000] >> CORE0 READ  a=00000128 hit=1 data=d0d00015  latency=3 cycles
+   PASS       core0 read data == golden : data=d0d00015
+[26235000] L1_1 MISS ->  BUS_RD  addr=00000128
+[26265000] L1_0 SNOOP BusRd  : M->S flush set=74
+[26455000] L1_1 FILL      set=74 way=0 state=S data=d0d00015
+[26465000] >> CORE1 READ  a=00000128 hit=0 data=d0d00015  latency=25 cycles
+   PASS       core1 read data == golden : data=d0d00015
+   PASS T15 both cores agree on the final value : data=d0d00015
+
+==== T16: race sweep - peer BusRd vs. silent E->M write, offset 0..12 cycles ====   (starts at 26470 ns)
+[26505000] L1_0 MISS ->  BUS_RD  addr=00000140
+[27665000] L1_0 FILL      set=80 way=0 state=E data=dead0050
+[27675000] >> CORE0 READ  a=00000140 hit=0 data=dead0050  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0050
+[27705000] L1_0 WRITE HIT  set=80 way=0 E->M data=f0000000
+[27715000] L1_1 MISS ->  BUS_RD  addr=00000140
+[27725000] >> CORE0 WRITE a=00000140 hit=1 data=f0000000  latency=3 cycles
+[27745000] L1_0 SNOOP BusRd  : M->S flush set=80
+[27935000] L1_1 FILL      set=80 way=0 state=S data=f0000000
+[27945000] >> CORE1 READ  a=00000140 hit=0 data=f0000000  latency=25 cycles
+[27975000] L1_1 READ  HIT  set=80 way=0 data=f0000000
+[27995000] >> CORE1 READ  a=00000140 hit=1 data=f0000000  latency=3 cycles
+   PASS       core1 read data == golden : data=f0000000
+[28025000] L1_0 READ  HIT  set=80 way=0 data=f0000000
+[28045000] >> CORE0 READ  a=00000140 hit=1 data=f0000000  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000000
+[28085000] L1_0 MISS ->  BUS_RD  addr=00000144
+[29245000] L1_0 FILL      set=81 way=0 state=E data=dead0051
+[29255000] >> CORE0 READ  a=00000144 hit=0 data=dead0051  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0051
+[29295000] L1_1 MISS ->  BUS_RD  addr=00000144
+[29295000] L1_0 WRITE HIT  set=81 way=0 E->M data=f0000001
+[29315000] >> CORE0 WRITE a=00000144 hit=1 data=f0000001  latency=3 cycles
+[29325000] L1_0 SNOOP BusRd  : M->S flush set=81
+[29515000] L1_1 FILL      set=81 way=0 state=S data=f0000001
+[29525000] >> CORE1 READ  a=00000144 hit=0 data=f0000001  latency=25 cycles
+[29555000] L1_1 READ  HIT  set=81 way=0 data=f0000001
+[29575000] >> CORE1 READ  a=00000144 hit=1 data=f0000001  latency=3 cycles
+   PASS       core1 read data == golden : data=f0000001
+[29605000] L1_0 READ  HIT  set=81 way=0 data=f0000001
+[29625000] >> CORE0 READ  a=00000144 hit=1 data=f0000001  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000001
+[29665000] L1_0 MISS ->  BUS_RD  addr=00000148
+[30825000] L1_0 FILL      set=82 way=0 state=E data=dead0052
+[30835000] >> CORE0 READ  a=00000148 hit=0 data=dead0052  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0052
+[30875000] L1_1 MISS ->  BUS_RD  addr=00000148
+[30885000] L1_0 WRITE HIT  set=82 way=0 E->M data=f0000002
+[30905000] L1_0 SNOOP BusRd  : M->S flush set=82
+[30905000] >> CORE0 WRITE a=00000148 hit=1 data=f0000002  latency=3 cycles
+[31095000] L1_1 FILL      set=82 way=0 state=S data=f0000002
+[31105000] >> CORE1 READ  a=00000148 hit=0 data=f0000002  latency=25 cycles
+[31135000] L1_1 READ  HIT  set=82 way=0 data=f0000002
+[31155000] >> CORE1 READ  a=00000148 hit=1 data=f0000002  latency=3 cycles
+   PASS       core1 read data == golden : data=f0000002
+[31185000] L1_0 READ  HIT  set=82 way=0 data=f0000002
+[31205000] >> CORE0 READ  a=00000148 hit=1 data=f0000002  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000002
+[31245000] L1_0 MISS ->  BUS_RD  addr=0000014c
+[32405000] L1_0 FILL      set=83 way=0 state=E data=dead0053
+[32415000] >> CORE0 READ  a=0000014c hit=0 data=dead0053  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0053
+[32455000] L1_1 MISS ->  BUS_RD  addr=0000014c
+[32475000] L1_0 WRITE HIT  set=83 way=0 E->M data=f0000003
+[32485000] L1_0 SNOOP BusRd  : M->S flush set=83
+[32495000] >> CORE0 WRITE a=0000014c hit=1 data=f0000003  latency=3 cycles
+[32675000] L1_1 FILL      set=83 way=0 state=S data=f0000003
+[32685000] >> CORE1 READ  a=0000014c hit=0 data=f0000003  latency=25 cycles
+[32715000] L1_1 READ  HIT  set=83 way=0 data=f0000003
+[32735000] >> CORE1 READ  a=0000014c hit=1 data=f0000003  latency=3 cycles
+   PASS       core1 read data == golden : data=f0000003
+[32765000] L1_0 READ  HIT  set=83 way=0 data=f0000003
+[32785000] >> CORE0 READ  a=0000014c hit=1 data=f0000003  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000003
+[32825000] L1_0 MISS ->  BUS_RD  addr=00000150
+[33985000] L1_0 FILL      set=84 way=0 state=E data=dead0054
+[33995000] >> CORE0 READ  a=00000150 hit=0 data=dead0054  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0054
+[34035000] L1_1 MISS ->  BUS_RD  addr=00000150
+[34065000] L1_0 SNOOP BusRd  : E->S set=84
+[34085000] L1_0 UPGRADE -> BUS_UPGR addr=00000150
+[34255000] L1_1 FILL      set=84 way=0 state=S data=dead0054
+[34265000] >> CORE1 READ  a=00000150 hit=0 data=dead0054  latency=25 cycles
+[34275000] L1_1 SNOOP BusUpgr: S->I set=84
+[34315000] >> CORE0 WRITE a=00000150 hit=1 data=f0000004  latency=26 cycles
+[34355000] L1_1 MISS ->  BUS_RD  addr=00000150
+[34385000] L1_0 SNOOP BusRd  : M->S flush set=84
+[34575000] L1_1 FILL      set=84 way=0 state=S data=f0000004
+[34585000] >> CORE1 READ  a=00000150 hit=0 data=f0000004  latency=25 cycles
+   PASS       core1 read data == golden : data=f0000004
+[34615000] L1_0 READ  HIT  set=84 way=0 data=f0000004
+[34635000] >> CORE0 READ  a=00000150 hit=1 data=f0000004  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000004
+[34675000] L1_0 MISS ->  BUS_RD  addr=00000154
+[35835000] L1_0 FILL      set=85 way=0 state=E data=dead0055
+[35845000] >> CORE0 READ  a=00000154 hit=0 data=dead0055  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0055
+[35885000] L1_1 MISS ->  BUS_RD  addr=00000154
+[35915000] L1_0 SNOOP BusRd  : E->S set=85
+[35935000] L1_0 UPGRADE -> BUS_UPGR addr=00000154
+[36105000] L1_1 FILL      set=85 way=0 state=S data=dead0055
+[36115000] >> CORE1 READ  a=00000154 hit=0 data=dead0055  latency=25 cycles
+[36125000] L1_1 SNOOP BusUpgr: S->I set=85
+[36165000] >> CORE0 WRITE a=00000154 hit=1 data=f0000005  latency=25 cycles
+[36205000] L1_1 MISS ->  BUS_RD  addr=00000154
+[36235000] L1_0 SNOOP BusRd  : M->S flush set=85
+[36425000] L1_1 FILL      set=85 way=0 state=S data=f0000005
+[36435000] >> CORE1 READ  a=00000154 hit=0 data=f0000005  latency=25 cycles
+   PASS       core1 read data == golden : data=f0000005
+[36465000] L1_0 READ  HIT  set=85 way=0 data=f0000005
+[36485000] >> CORE0 READ  a=00000154 hit=1 data=f0000005  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000005
+[36525000] L1_0 MISS ->  BUS_RD  addr=00000158
+[37685000] L1_0 FILL      set=86 way=0 state=E data=dead0056
+[37695000] >> CORE0 READ  a=00000158 hit=0 data=dead0056  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0056
+[37735000] L1_1 MISS ->  BUS_RD  addr=00000158
+[37765000] L1_0 SNOOP BusRd  : E->S set=86
+[37795000] L1_0 UPGRADE -> BUS_UPGR addr=00000158
+[37955000] L1_1 FILL      set=86 way=0 state=S data=dead0056
+[37965000] >> CORE1 READ  a=00000158 hit=0 data=dead0056  latency=25 cycles
+[37975000] L1_1 SNOOP BusUpgr: S->I set=86
+[38015000] >> CORE0 WRITE a=00000158 hit=1 data=f0000006  latency=24 cycles
+[38055000] L1_1 MISS ->  BUS_RD  addr=00000158
+[38085000] L1_0 SNOOP BusRd  : M->S flush set=86
+[38275000] L1_1 FILL      set=86 way=0 state=S data=f0000006
+[38285000] >> CORE1 READ  a=00000158 hit=0 data=f0000006  latency=25 cycles
+   PASS       core1 read data == golden : data=f0000006
+[38315000] L1_0 READ  HIT  set=86 way=0 data=f0000006
+[38335000] >> CORE0 READ  a=00000158 hit=1 data=f0000006  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000006
+[38375000] L1_0 MISS ->  BUS_RD  addr=0000015c
+[39535000] L1_0 FILL      set=87 way=0 state=E data=dead0057
+[39545000] >> CORE0 READ  a=0000015c hit=0 data=dead0057  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0057
+[39585000] L1_1 MISS ->  BUS_RD  addr=0000015c
+[39615000] L1_0 SNOOP BusRd  : E->S set=87
+[39655000] L1_0 UPGRADE -> BUS_UPGR addr=0000015c
+[39805000] L1_1 FILL      set=87 way=0 state=S data=dead0057
+[39815000] >> CORE1 READ  a=0000015c hit=0 data=dead0057  latency=25 cycles
+[39825000] L1_1 SNOOP BusUpgr: S->I set=87
+[39865000] >> CORE0 WRITE a=0000015c hit=1 data=f0000007  latency=23 cycles
+[39905000] L1_1 MISS ->  BUS_RD  addr=0000015c
+[39935000] L1_0 SNOOP BusRd  : M->S flush set=87
+[40125000] L1_1 FILL      set=87 way=0 state=S data=f0000007
+[40135000] >> CORE1 READ  a=0000015c hit=0 data=f0000007  latency=25 cycles
+   PASS       core1 read data == golden : data=f0000007
+[40165000] L1_0 READ  HIT  set=87 way=0 data=f0000007
+[40185000] >> CORE0 READ  a=0000015c hit=1 data=f0000007  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000007
+[40225000] L1_0 MISS ->  BUS_RD  addr=00000160
+[41385000] L1_0 FILL      set=88 way=0 state=E data=dead0058
+[41395000] >> CORE0 READ  a=00000160 hit=0 data=dead0058  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0058
+[41435000] L1_1 MISS ->  BUS_RD  addr=00000160
+[41465000] L1_0 SNOOP BusRd  : E->S set=88
+[41515000] L1_0 UPGRADE -> BUS_UPGR addr=00000160
+[41655000] L1_1 FILL      set=88 way=0 state=S data=dead0058
+[41665000] >> CORE1 READ  a=00000160 hit=0 data=dead0058  latency=25 cycles
+[41675000] L1_1 SNOOP BusUpgr: S->I set=88
+[41715000] >> CORE0 WRITE a=00000160 hit=1 data=f0000008  latency=22 cycles
+[41755000] L1_1 MISS ->  BUS_RD  addr=00000160
+[41785000] L1_0 SNOOP BusRd  : M->S flush set=88
+[41975000] L1_1 FILL      set=88 way=0 state=S data=f0000008
+[41985000] >> CORE1 READ  a=00000160 hit=0 data=f0000008  latency=25 cycles
+   PASS       core1 read data == golden : data=f0000008
+[42015000] L1_0 READ  HIT  set=88 way=0 data=f0000008
+[42035000] >> CORE0 READ  a=00000160 hit=1 data=f0000008  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000008
+[42075000] L1_0 MISS ->  BUS_RD  addr=00000164
+[43235000] L1_0 FILL      set=89 way=0 state=E data=dead0059
+[43245000] >> CORE0 READ  a=00000164 hit=0 data=dead0059  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0059
+[43285000] L1_1 MISS ->  BUS_RD  addr=00000164
+[43315000] L1_0 SNOOP BusRd  : E->S set=89
+[43375000] L1_0 UPGRADE -> BUS_UPGR addr=00000164
+[43505000] L1_1 FILL      set=89 way=0 state=S data=dead0059
+[43515000] >> CORE1 READ  a=00000164 hit=0 data=dead0059  latency=25 cycles
+[43525000] L1_1 SNOOP BusUpgr: S->I set=89
+[43565000] >> CORE0 WRITE a=00000164 hit=1 data=f0000009  latency=21 cycles
+[43605000] L1_1 MISS ->  BUS_RD  addr=00000164
+[43635000] L1_0 SNOOP BusRd  : M->S flush set=89
+[43825000] L1_1 FILL      set=89 way=0 state=S data=f0000009
+[43835000] >> CORE1 READ  a=00000164 hit=0 data=f0000009  latency=25 cycles
+   PASS       core1 read data == golden : data=f0000009
+[43865000] L1_0 READ  HIT  set=89 way=0 data=f0000009
+[43885000] >> CORE0 READ  a=00000164 hit=1 data=f0000009  latency=3 cycles
+   PASS       core0 read data == golden : data=f0000009
+[43925000] L1_0 MISS ->  BUS_RD  addr=00000168
+[45085000] L1_0 FILL      set=90 way=0 state=E data=dead005a
+[45095000] >> CORE0 READ  a=00000168 hit=0 data=dead005a  latency=119 cycles
+   PASS       core0 read data == golden : data=dead005a
+[45135000] L1_1 MISS ->  BUS_RD  addr=00000168
+[45165000] L1_0 SNOOP BusRd  : E->S set=90
+[45235000] L1_0 UPGRADE -> BUS_UPGR addr=00000168
+[45355000] L1_1 FILL      set=90 way=0 state=S data=dead005a
+[45365000] >> CORE1 READ  a=00000168 hit=0 data=dead005a  latency=25 cycles
+[45375000] L1_1 SNOOP BusUpgr: S->I set=90
+[45415000] >> CORE0 WRITE a=00000168 hit=1 data=f000000a  latency=20 cycles
+[45455000] L1_1 MISS ->  BUS_RD  addr=00000168
+[45485000] L1_0 SNOOP BusRd  : M->S flush set=90
+[45675000] L1_1 FILL      set=90 way=0 state=S data=f000000a
+[45685000] >> CORE1 READ  a=00000168 hit=0 data=f000000a  latency=25 cycles
+   PASS       core1 read data == golden : data=f000000a
+[45715000] L1_0 READ  HIT  set=90 way=0 data=f000000a
+[45735000] >> CORE0 READ  a=00000168 hit=1 data=f000000a  latency=3 cycles
+   PASS       core0 read data == golden : data=f000000a
+[45775000] L1_0 MISS ->  BUS_RD  addr=0000016c
+[46935000] L1_0 FILL      set=91 way=0 state=E data=dead005b
+[46945000] >> CORE0 READ  a=0000016c hit=0 data=dead005b  latency=119 cycles
+   PASS       core0 read data == golden : data=dead005b
+[46985000] L1_1 MISS ->  BUS_RD  addr=0000016c
+[47015000] L1_0 SNOOP BusRd  : E->S set=91
+[47095000] L1_0 UPGRADE -> BUS_UPGR addr=0000016c
+[47205000] L1_1 FILL      set=91 way=0 state=S data=dead005b
+[47215000] >> CORE1 READ  a=0000016c hit=0 data=dead005b  latency=25 cycles
+[47225000] L1_1 SNOOP BusUpgr: S->I set=91
+[47265000] >> CORE0 WRITE a=0000016c hit=1 data=f000000b  latency=19 cycles
+[47305000] L1_1 MISS ->  BUS_RD  addr=0000016c
+[47335000] L1_0 SNOOP BusRd  : M->S flush set=91
+[47525000] L1_1 FILL      set=91 way=0 state=S data=f000000b
+[47535000] >> CORE1 READ  a=0000016c hit=0 data=f000000b  latency=25 cycles
+   PASS       core1 read data == golden : data=f000000b
+[47565000] L1_0 READ  HIT  set=91 way=0 data=f000000b
+[47585000] >> CORE0 READ  a=0000016c hit=1 data=f000000b  latency=3 cycles
+   PASS       core0 read data == golden : data=f000000b
+[47625000] L1_0 MISS ->  BUS_RD  addr=00000170
+[48785000] L1_0 FILL      set=92 way=0 state=E data=dead005c
+[48795000] >> CORE0 READ  a=00000170 hit=0 data=dead005c  latency=119 cycles
+   PASS       core0 read data == golden : data=dead005c
+[48835000] L1_1 MISS ->  BUS_RD  addr=00000170
+[48865000] L1_0 SNOOP BusRd  : E->S set=92
+[48955000] L1_0 UPGRADE -> BUS_UPGR addr=00000170
+[49055000] L1_1 FILL      set=92 way=0 state=S data=dead005c
+[49065000] >> CORE1 READ  a=00000170 hit=0 data=dead005c  latency=25 cycles
+[49075000] L1_1 SNOOP BusUpgr: S->I set=92
+[49115000] >> CORE0 WRITE a=00000170 hit=1 data=f000000c  latency=18 cycles
+[49155000] L1_1 MISS ->  BUS_RD  addr=00000170
+[49185000] L1_0 SNOOP BusRd  : M->S flush set=92
+[49375000] L1_1 FILL      set=92 way=0 state=S data=f000000c
+[49385000] >> CORE1 READ  a=00000170 hit=0 data=f000000c  latency=25 cycles
+   PASS       core1 read data == golden : data=f000000c
+[49415000] L1_0 READ  HIT  set=92 way=0 data=f000000c
+[49435000] >> CORE0 READ  a=00000170 hit=1 data=f000000c  latency=3 cycles
+   PASS       core0 read data == golden : data=f000000c
+   PASS T16 no coherence violation in any of the 13 offsets
+
+==== T17: hits on a Modified line (read hit and write hit, M stays M) ====   (starts at 49440 ns)
+[49465000] L1_0 READ  HIT  set=66 way=0 data=33333333
+[49485000] >> CORE0 READ  a=00000108 hit=1 data=33333333  latency=3 cycles
+   PASS       core0 read data == golden : data=33333333
+   PASS T17 read hit on M
+[49515000] L1_0 WRITE HIT  set=66 way=0 M->M data=3333aaaa
+[49535000] >> CORE0 WRITE a=00000108 hit=1 data=3333aaaa  latency=3 cycles
+   PASS T17 write hit on M (no bus)
+   PASS T17 core0 M : core0 00000108 =  M
+[49565000] L1_0 READ  HIT  set=66 way=0 data=3333aaaa
+[49585000] >> CORE0 READ  a=00000108 hit=1 data=3333aaaa  latency=3 cycles
+   PASS       core0 read data == golden : data=3333aaaa
+
+==== T18: prefetch of a line the peer holds Modified ====   (starts at 49590 ns)
+[49625000] L1_1 MISS -> BUS_RDX  addr=00002104
+[50785000] L1_1 FILL      set=65 way=0 state=M data=feed0018
+[50795000] >> PFDUT CORE1 WRITE a=00002104 hit=0 data=feed0018  latency=119 cycles
+[50815000] L1_1 PREFETCH -> BUS_RD addr=00002108
+[50835000] L1_0 MISS ->  BUS_RD  addr=00002100
+[51975000] L1_1 PF-FILL   set=66 way=0 state=E data=dead0842
+[53125000] L1_0 FILL      set=64 way=0 state=E data=dead0840
+[53135000] >> PFDUT CORE0 READ  a=00002100 hit=0 data=dead0840  latency=232 cycles
+[53155000] L1_0 PREFETCH -> BUS_RD addr=00002104
+[53185000] L1_1 SNOOP BusRd  : M->S flush set=65
+[53375000] L1_0 PF-FILL   set=65 way=0 state=S data=feed0018
+   PASS T18 peer M->S after the prefetch BusRd : core1 00002104 =  S
+   PASS T18 prefetched copy installed S : core0 00002104 =  S
+   PASS T18 prefetch was served by intervention
+[54665000] L1_0 READ  HIT  set=65 way=0 data=feed0018
+[54685000] >> PFDUT CORE0 READ  a=00002104 hit=1 data=feed0018  latency=3 cycles
+   PASS T18 demand hit on the prefetched line
+   PASS T18 prefetched data is the peer's dirty value : data=feed0018
+
+==== T19: prefetched line invalidated by peer write before use ====   (starts at 54690 ns)
+[54705000] L1_0 PREFETCH -> BUS_RD addr=00002108
+[54735000] L1_1 SNOOP BusRd  : E->S set=66
+[54925000] L1_0 PF-FILL   set=66 way=0 state=S data=dead0842
+[54955000] L1_0 MISS ->  BUS_RD  addr=00002200
+[56115000] L1_0 FILL      set=0 way=1 state=E data=dead0880
+[56125000] >> PFDUT CORE0 READ  a=00002200 hit=0 data=dead0880  latency=142 cycles
+[56145000] L1_0 PREFETCH -> BUS_RD addr=00002204
+[57305000] L1_0 PF-FILL   set=1 way=1 state=E data=dead0881
+   PASS T19 prefetched line installed E : core0 00002204 =  E
+[57665000] L1_1 MISS -> BUS_RDX  addr=00002204
+[57695000] L1_0 SNOOP  BusRdX: E->I set=1
+[57885000] L1_1 FILL      set=1 way=0 state=M data=feed0019
+[57895000] >> PFDUT CORE1 WRITE a=00002204 hit=0 data=feed0019  latency=25 cycles
+   PASS T19 prefetched copy invalidated : core0 00002204 =  I
+   PASS T19 counted as a killed (useless) prefetch
+[57915000] L1_1 PREFETCH -> BUS_RD addr=00002208
+[57935000] L1_0 MISS ->  BUS_RD  addr=00002204
+[59075000] L1_1 PF-FILL   set=2 way=0 state=E data=dead0882
+[59095000] L1_1 SNOOP BusRd  : M->S flush set=1
+[59285000] L1_0 FILL      set=1 way=1 state=S data=feed0019
+[59295000] >> PFDUT CORE0 READ  a=00002204 hit=0 data=feed0019  latency=138 cycles
+   PASS T19 demand access misses (prefetch lost)
+   PASS T19 reads the peer's new value, not the stale prefetch : data=feed0019
+
+==== T20: unaligned address is treated as its word ====   (starts at 59300 ns)
+[59315000] L1_0 PREFETCH -> BUS_RD addr=00002208
+[59315000] L1_0 WARNING: unaligned address 00000102 treated as word 00000100
+[59325000] L1_0 READ  HIT  set=64 way=0 data=dead0040
+[59345000] L1_1 SNOOP BusRd  : E->S set=2
+[59345000] >> CORE0 READ  a=00000102 hit=1 data=dead0040  latency=3 cycles
+   PASS       core0 read data == golden : data=dead0040
+   PASS T20 unaligned read returns the containing word : data=dead0040
+
+==== T21: L2 set overflow -> dirty L2 lines written back to main memory ====   (starts at 59350 ns)
+[59385000] L1_0 WRITE-BACK set=0 way=1 data=cccc0000
+[59535000] L1_0 PF-FILL   set=2 way=1 state=S data=dead0882
+[59575000] L1_0 MISS -> BUS_RDX  addr=00008000
+[60735000] L1_0 FILL      set=0 way=1 state=M data=21000000
+[60745000] >> CORE0 WRITE a=00008000 hit=0 data=21000000  latency=138 cycles
+[60785000] L1_0 WRITE-BACK set=0 way=0 data=dddd0000
+[60975000] L1_0 MISS -> BUS_RDX  addr=00008800
+[62135000] L1_0 FILL      set=0 way=0 state=M data=21000001
+[62145000] >> CORE0 WRITE a=00008800 hit=0 data=21000001  latency=138 cycles
+[62185000] L1_0 WRITE-BACK set=0 way=1 data=21000000
+[62375000] L1_0 MISS -> BUS_RDX  addr=00009000
+[63535000] L1_0 FILL      set=0 way=1 state=M data=21000002
+[63545000] >> CORE0 WRITE a=00009000 hit=0 data=21000002  latency=138 cycles
+[63585000] L1_0 WRITE-BACK set=0 way=0 data=21000001
+[63775000] L1_0 MISS -> BUS_RDX  addr=00009800
+[65965000] L1_0 FILL      set=0 way=0 state=M data=21000003
+[65975000] >> CORE0 WRITE a=00009800 hit=0 data=21000003  latency=241 cycles
+[66015000] L1_0 WRITE-BACK set=0 way=1 data=21000002
+[66205000] L1_0 MISS -> BUS_RDX  addr=0000a000
+[68395000] L1_0 FILL      set=0 way=1 state=M data=21000004
+[68405000] >> CORE0 WRITE a=0000a000 hit=0 data=21000004  latency=241 cycles
+[68445000] L1_0 WRITE-BACK set=0 way=0 data=21000003
+[68635000] L1_0 MISS -> BUS_RDX  addr=0000a800
+[70825000] L1_0 FILL      set=0 way=0 state=M data=21000005
+[70835000] >> CORE0 WRITE a=0000a800 hit=0 data=21000005  latency=241 cycles
+[70875000] L1_0 WRITE-BACK set=0 way=1 data=21000004
+[71065000] L1_0 MISS -> BUS_RDX  addr=0000b000
+[73255000] L1_0 FILL      set=0 way=1 state=M data=21000006
+[73265000] >> CORE0 WRITE a=0000b000 hit=0 data=21000006  latency=241 cycles
+[73305000] L1_0 WRITE-BACK set=0 way=0 data=21000005
+[73495000] L1_0 MISS -> BUS_RDX  addr=0000b800
+[75685000] L1_0 FILL      set=0 way=0 state=M data=21000007
+[75695000] >> CORE0 WRITE a=0000b800 hit=0 data=21000007  latency=241 cycles
+   PASS T21 L2 evicted dirty lines (L2 write-back)
+   PASS T21 main memory was written
+[75735000] L1_1 MISS ->  BUS_RD  addr=00008000
+[77925000] L1_1 FILL      set=0 way=1 state=E data=21000000
+[77935000] >> CORE1 READ  a=00008000 hit=0 data=21000000  latency=222 cycles
+   PASS       core1 read data == golden : data=21000000
+[77975000] L1_1 MISS ->  BUS_RD  addr=00008800
+[79135000] L1_1 FILL      set=0 way=0 state=E data=21000001
+[79145000] >> CORE1 READ  a=00008800 hit=0 data=21000001  latency=119 cycles
+   PASS       core1 read data == golden : data=21000001
+[79185000] L1_1 MISS ->  BUS_RD  addr=00009000
+[81375000] L1_1 FILL      set=0 way=1 state=E data=21000002
+[81385000] >> CORE1 READ  a=00009000 hit=0 data=21000002  latency=222 cycles
+   PASS       core1 read data == golden : data=21000002
+[81425000] L1_1 MISS ->  BUS_RD  addr=00009800
+[82585000] L1_1 FILL      set=0 way=0 state=E data=21000003
+[82595000] >> CORE1 READ  a=00009800 hit=0 data=21000003  latency=119 cycles
+   PASS       core1 read data == golden : data=21000003
+[82635000] L1_1 MISS ->  BUS_RD  addr=0000a000
+[83795000] L1_1 FILL      set=0 way=1 state=E data=21000004
+[83805000] >> CORE1 READ  a=0000a000 hit=0 data=21000004  latency=119 cycles
+   PASS       core1 read data == golden : data=21000004
+[83845000] L1_1 MISS ->  BUS_RD  addr=0000a800
+[85005000] L1_1 FILL      set=0 way=0 state=E data=21000005
+[85015000] >> CORE1 READ  a=0000a800 hit=0 data=21000005  latency=119 cycles
+   PASS       core1 read data == golden : data=21000005
+[85055000] L1_1 MISS ->  BUS_RD  addr=0000b000
+[85085000] L1_0 SNOOP BusRd  : M->S flush set=0
+[85185000] L1_1 FILL      set=0 way=1 state=S data=21000006
+[85195000] >> CORE1 READ  a=0000b000 hit=0 data=21000006  latency=16 cycles
+   PASS       core1 read data == golden : data=21000006
+[85235000] L1_1 MISS ->  BUS_RD  addr=0000b800
+[85265000] L1_0 SNOOP BusRd  : M->S flush set=0
+[85365000] L1_1 FILL      set=0 way=0 state=S data=21000007
+[85375000] >> CORE1 READ  a=0000b800 hit=0 data=21000007  latency=16 cycles
+   PASS       core1 read data == golden : data=21000007
+   (L2 write-backs: 7, memory writes: 7)
+
+==== T22: no prefetch beyond the end of memory ====   (starts at 85380 ns)
+[85415000] L1_0 MISS ->  BUS_RD  addr=0000fffc
+[86575000] L1_0 FILL      set=127 way=0 state=E data=dead3fff
+[86585000] >> PFDUT CORE0 READ  a=0000fffc hit=0 data=dead3fff  latency=119 cycles
+   PASS T22 prefetch of 0x00010000 dropped
+   PASS T22 no out-of-range memory request issued
+
+==== T23: out-of-range demand address is flagged ====   (starts at 86790 ns)
+[86825000] L1_0 MISS ->  BUS_RD  addr=00010100
+[86915000] MEMORY WARNING: address 00010100 is outside the 65536-byte main memory (it wraps around)
+[87985000] L1_0 FILL      set=64 way=1 state=E data=dead0040
+[87995000] >> CORE0 READ  a=00010100 hit=0 data=dead0040  latency=119 cycles
+   PASS       core0 read data == golden : data=dead0040
+   PASS T23 memory flagged the out-of-range address
+
+==== T24: write-back of a line the L2 already evicted (non-inclusive L2) ====   (starts at 88000 ns)
+[88035000] L1_0 MISS -> BUS_RDX  addr=0000c000
+[89195000] L1_0 FILL      set=0 way=1 state=M data=24000000
+[89205000] >> CORE0 WRITE a=0000c000 hit=0 data=24000000  latency=119 cycles
+[89245000] L1_0 MISS -> BUS_RDX  addr=0000c800
+[90405000] L1_0 FILL      set=0 way=0 state=M data=24000001
+[90415000] >> CORE0 WRITE a=0000c800 hit=0 data=24000001  latency=119 cycles
+[90455000] L1_1 MISS -> BUS_RDX  addr=0000d000
+[92645000] L1_1 FILL      set=0 way=1 state=M data=24100000
+[92655000] >> CORE1 WRITE a=0000d000 hit=0 data=24100000  latency=222 cycles
+[92695000] L1_1 MISS -> BUS_RDX  addr=0000d800
+[94885000] L1_1 FILL      set=0 way=0 state=M data=24100001
+[94895000] >> CORE1 WRITE a=0000d800 hit=0 data=24100001  latency=222 cycles
+[94935000] L1_1 WRITE-BACK set=0 way=1 data=24100000
+[95125000] L1_1 MISS -> BUS_RDX  addr=0000e000
+[96285000] L1_1 FILL      set=0 way=1 state=M data=24100002
+[96295000] >> CORE1 WRITE a=0000e000 hit=0 data=24100002  latency=138 cycles
+[96335000] L1_1 WRITE-BACK set=0 way=0 data=24100001
+[96525000] L1_1 MISS -> BUS_RDX  addr=0000e800
+[97685000] L1_1 FILL      set=0 way=0 state=M data=24100003
+[97695000] >> CORE1 WRITE a=0000e800 hit=0 data=24100003  latency=138 cycles
+[97735000] L1_0 WRITE-BACK set=0 way=1 data=24000000
+[98865000] L1_0 MISS -> BUS_RDX  addr=0000f800
+[100025000] L1_0 FILL      set=0 way=1 state=M data=24000002
+[100035000] >> CORE0 WRITE a=0000f800 hit=0 data=24000002  latency=232 cycles
+   PASS T24 L1 write-back missed in L2 (line had been evicted)
+[100075000] L1_1 WRITE-BACK set=0 way=1 data=24100002
+[101205000] L1_1 MISS ->  BUS_RD  addr=0000c000
+[101425000] L1_1 FILL      set=0 way=1 state=E data=24000000
+[101435000] >> CORE1 READ  a=0000c000 hit=0 data=24000000  latency=138 cycles
+   PASS       core1 read data == golden : data=24000000
+[101475000] L1_1 WRITE-BACK set=0 way=0 data=24100003
+[101665000] L1_1 MISS ->  BUS_RD  addr=0000c800
+[101695000] L1_0 SNOOP BusRd  : M->S flush set=0
+[101795000] L1_1 FILL      set=0 way=0 state=S data=24000001
+[101805000] >> CORE1 READ  a=0000c800 hit=0 data=24000001  latency=35 cycles
+   PASS       core1 read data == golden : data=24000001
+[101845000] L1_0 MISS ->  BUS_RD  addr=0000d000
+[104035000] L1_0 FILL      set=0 way=0 state=E data=24100000
+[104045000] >> CORE0 READ  a=0000d000 hit=0 data=24100000  latency=222 cycles
+   PASS       core0 read data == golden : data=24100000
+[104085000] L1_0 WRITE-BACK set=0 way=1 data=24000002
+[105215000] L1_0 MISS ->  BUS_RD  addr=0000d800
+[107405000] L1_0 FILL      set=0 way=1 state=E data=24100001
+[107415000] >> CORE0 READ  a=0000d800 hit=0 data=24100001  latency=335 cycles
+   PASS       core0 read data == golden : data=24100001
+[107455000] L1_0 MISS ->  BUS_RD  addr=0000e000
+[109645000] L1_0 FILL      set=0 way=0 state=E data=24100002
+[109655000] >> CORE0 READ  a=0000e000 hit=0 data=24100002  latency=222 cycles
+   PASS       core0 read data == golden : data=24100002
+[109695000] L1_0 MISS ->  BUS_RD  addr=0000e800
+[110855000] L1_0 FILL      set=0 way=1 state=E data=24100003
+[110865000] >> CORE0 READ  a=0000e800 hit=0 data=24100003  latency=119 cycles
+   PASS       core0 read data == golden : data=24100003
+
+============ COHERENCE INVARIANT (every cycle) ============
+  violations in dut  : 0
+  violations in dutp : 0
+   PASS single-writer + data-value invariant held all run
+
+============ FSM STATE COVERAGE ============
+  L1  states exercised : 15 / 15
+  Bus states exercised : 12 / 12
+
+============ MESI TRANSITION COVERAGE ============
+  from\to       I       S       E       M
+     I        0      37      43      32
+     S       11       1       0      11
+     E        2      14       0       5
+     M        6      22       0       1
+  legal arcs exercised : 12 / 12   illegal arcs taken : 0
+   PASS every legal MESI transition exercised
+   PASS no illegal MESI transition taken
+============================================
+
+================ SUMMARY ================
+  PASS = 141   FAIL = 0
+=========================================
+tb/mc_tb.v:589: $finish called at 111070000 (1ps)
